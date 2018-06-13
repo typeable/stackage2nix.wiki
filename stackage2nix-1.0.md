@@ -1,12 +1,12 @@
 `stackage2nix` was started with a simple idea in mind to create a nix expression from a `stack.yaml` file without a clear understanding of how to do that. The first idea was to replicate the logic of stack itself. That's how we end up creating Stackage LTS in Nix first, and then overriding it with packages from `stack.yaml`. Then we noticed that the Stackage LTS is stable, it has all packages pinned to a specific revision; in opposite to Hackage, where one version of a package can have several revisions which have different dependency bounds and could be incompatible with other packages in LTS. So, since Stackage is stable, we can generate it only once. For that reason, we created [typeable/nixpkgs-stackage] overlay with Stackage snapshots.  
 
-During the ZuriHac I had an opportunity to talk to people who are actually using this thing, and I got the impression that the overlay was so far the most useful part because it doesn't have any dependencies and can be used as is. On the opposite side, the tool that creates the overlay is not easy to use because it requires several dependencies which are managed outside of Nix (see #41). 
+During the ZuriHac I had an opportunity to talk to people who are actually using this thing, and I got the impression that the overlay was so far the most useful part because it doesn't have any dependencies and can be used as is. On the opposite side, the tool that creates the overlay is not easy to use because it requires several dependencies which are managed outside of Nix (see [#41](https://github.com/typeable/stackage2nix/issues/41)). 
 
 ## Separate stackage2nix and stack2nix
 
 Now it becomes clear that `stackage2nix` logic should be split into two pieces. One executable that generates Stackage LTS, and the other executable that overrides given LTS with packages from `stack.yaml`.
 
-The first part, `stackage2nix` would still have those clumsy unmanaged dependencies (until #41 is fixed), but it doesn't matter because end users use only the result of its work - the [packages-stackage] overlay.
+The first part, `stackage2nix` would still have those clumsy unmanaged dependencies (until [#41](https://github.com/typeable/stackage2nix/issues/41) is fixed), but it doesn't matter because end users use only the result of its work - the [packages-stackage] overlay.
 
 The second part, codename `stack2nix` should generate an override of the Stackage LTS. This should only require a dependency to Cabal database, but it is already provided by `nixpkgs` as an `all-cabal-hashes` expression.
 
